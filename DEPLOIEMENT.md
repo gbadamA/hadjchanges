@@ -207,3 +207,19 @@ L'APK ne dépendra alors plus de l'IP Wi-Fi du poste.
 - Normalisation du schéma d'URL : Render expose les hôtes **sans** `https://`.
   Sans complétion, le tableau de bord aurait appelé sa propre origine et
   **aucune** origine CORS n'aurait correspondu. Testé sur 9 cas.
+
+## Deux fichiers Caddy, a ne pas confondre
+
+| Fichier | Role |
+|---|---|
+| `deploy/hadjchanges.caddy` | **Ce qui tourne.** Copie de reference de `/opt/proxy/sites/hadjchanges.caddy`, le proxy partage du VPS FITYA. Versionnee ici depuis le 2026-12-03 : jusque-la elle n'existait QUE sur le serveur. |
+| `deploy/Caddyfile` | Repli pour un hebergement **autonome**, ou HadjChanges porterait son propre Caddy. Monte par le service `caddy` du compose, derriere `profiles: ["caddy"]` : il ne demarre pas sur le VPS. |
+
+Les deux divergent volontairement : sur le proxy partage, les conteneurs sont
+joints par leur nom unique (`hadjchanges-api`, pas `api`, sinon collision sur le
+reseau `web`) et chaque site ecrit son journal (`import journal`).
+
+Apres avoir modifie `deploy/hadjchanges.caddy` : `scp` vers `/opt/proxy/sites/`,
+puis `docker exec caddy caddy validate --config /etc/caddy/Caddyfile --adapter
+caddyfile` avant `caddy reload` — une configuration invalide n'est alors pas
+appliquee.

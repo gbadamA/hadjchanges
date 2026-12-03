@@ -1,0 +1,23 @@
+# HadjChanges — /opt/apps/hadjchanges (conteneurs joints par leur nom unique)
+api-hadjchanges.fityalogisticgroup.com {
+	import journal hadjchanges-api
+	reverse_proxy hadjchanges-api:3061
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		-Server
+	}
+}
+
+hadjchanges.fityalogisticgroup.com {
+	import journal hadjchanges-admin
+	reverse_proxy hadjchanges-admin:3060
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+}
